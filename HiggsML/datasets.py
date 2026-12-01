@@ -337,8 +337,7 @@ def download_dataset(input_str):
 
         logger.debug("Status code: %s", response.status_code)
 
-        # response = requests.get(PUBLIC_DATA_URL, stream=True)
-        if response.status_code == 200:
+        if response.status_code == 200 or response.status_code == 302:
             with open(public_data_zip_path, "wb") as file:
                 # Iterate over the response in chunks
                 for chunk in response.iter_content(chunk_size=chunk_size):
@@ -349,6 +348,7 @@ def download_dataset(input_str):
             logger.error(
                 f"Failed to download the dataset. Status code: {response.status_code}"
             )
+            print(f"url: {url}  status_code: {response.status_code}")
             raise requests.HTTPError(
                 f"Failed to download the dataset. Status code: {response.status_code}"
             )
