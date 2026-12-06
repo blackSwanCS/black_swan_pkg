@@ -50,8 +50,8 @@ def correlation_plots(dfall, target, columns=None):
         dfplot = pd.DataFrame(dfall, columns=columns)
 
         print(caption[i], " correlation matrix")
-        corrMatrix = dfplot[target == i].corr()
-        sns.heatmap(corrMatrix, annot=True)
+        correlation_matrix = dfplot[target == i].corr()
+        sns.heatmap(correlation_matrix, annot=True)
         plt.title("Correlation matrix of features")
         plt.show()
 
@@ -80,9 +80,9 @@ def pair_plots(dfall, target, sample_size=10, columns=None):
     df_sample = dfall[columns].copy()
     df_sample["Label"] = target
 
-    df_sample_S = df_sample[target == 1].sample(n=sample_size)
-    df_sample_B = df_sample[target == 0].sample(n=sample_size)
-    frames = [df_sample_S, df_sample_B]
+    df_sample_sig = df_sample[target == 1].sample(n=sample_size)
+    df_sample_bkg = df_sample[target == 0].sample(n=sample_size)
+    frames = [df_sample_sig, df_sample_bkg]
     del df_sample
     df_sample = pd.concat(frames)
 

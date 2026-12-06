@@ -321,7 +321,7 @@ def f_DER_lep_eta_centrality(data):
     return data
 
 
-def f_del_DER(data):
+def _delete_unnecessary_columns(data):
     """
     Delete all the unnecessary columns that were used to calculate the DER variables
     Parameters: data (dataframe)
@@ -348,7 +348,7 @@ def f_del_DER(data):
     return data
 
 
-def DER_data(data):
+def add_derived_variables(data):
     """
     data is supposed to be clean (no Weight, no eventId etc...)
     This function directly modifies the dataframe data so make sure to make a copy if
@@ -367,7 +367,7 @@ def DER_data(data):
     data = f_DER_pt_ratio_lep_had(data)
     data = f_DER_met_phi_centrality(data)
     data = f_DER_lep_eta_centrality(data)
-    data = f_del_DER(data)
+    data = _delete_unnecessary_columns(data)
 
     logger.debug("Derived Quantities calculated successfully")
 

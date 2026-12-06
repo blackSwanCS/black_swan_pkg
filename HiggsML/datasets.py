@@ -1,14 +1,15 @@
-import numpy as np
-import pyarrow.parquet as pq
-import pyarrow as pa
-import pandas as pd
-import json
-import os
-import requests
-from zipfile import ZipFile
-import logging
 import io
+import json
+import logging
+import os
 import re
+from zipfile import ZipFile
+
+import numpy as np
+import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
+import requests
 
 # Get the logging level from an environment variable, default to INFO
 log_level = os.getenv("LOG_LEVEL", "INFO").upper()
@@ -25,18 +26,10 @@ logger = logging.getLogger(__name__)
 
 test_set_settings = None
 
-ZENODO_URL = "https://zenodo.org/records/15131565/files/FAIR_Universe_HiggsML_data.zip?download=1"
-BLACK_SWAN_DATA_URL = (
-    "https://www.codabench.org/datasets/download/56bf8a3e-45b7-4912-8586-366c18c82586/"
-)
-SAMPLE_DATA_URL = (
-    "https://www.codabench.org/datasets/download/77341e17-f23a-47d9-87eb-ebceee452a14/"
-)
-
 available_datasets = {
-    "neurips2024_data": ZENODO_URL,
-    "blackSwan_data": BLACK_SWAN_DATA_URL,
-    "sample_data": SAMPLE_DATA_URL,
+    "neurips2024_data": "https://zenodo.org/records/15131565/files/FAIR_Universe_HiggsML_data.zip?download=1",
+    "blackSwan_data": "https://www.codabench.org/datasets/download/56bf8a3e-45b7-4912-8586-366c18c82586/",
+    "sample_data": "https://www.codabench.org/datasets/download/77341e17-f23a-47d9-87eb-ebceee452a14/",
 }
 
 
