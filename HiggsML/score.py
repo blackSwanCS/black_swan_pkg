@@ -141,7 +141,6 @@ class Scoring:
                     {"set_index": set_index, "results": json.loads(content)}
                 )
 
-
         ingestion_results_with_set_index = sorted(
             ingestion_results_with_set_index, key=lambda x: x["set_index"]
         )
@@ -195,15 +194,15 @@ class Scoring:
             set_rmse = np.mean(set_rmses)
 
             self.set_results[f"set_{i}"] = {
-                "mu_hats" : mu_hats,
-                "true_mu":mu,
-                "p16":p16s,
-                "p84":p84s,
-                "set_interval":set_interval.round(4),
-                "set_coverage":set_coverage.round(4),
-                "set_quantiles_score":set_quantiles_score.round(4),
-                "set_mae":set_mae.round(4),
-                "set_rmse":set_rmse.round(4),
+                "mu_hats": mu_hats,
+                "true_mu": mu,
+                "p16": p16s,
+                "p84": p84s,
+                "set_interval": set_interval.round(4),
+                "set_coverage": set_coverage.round(4),
+                "set_quantiles_score": set_quantiles_score.round(4),
+                "set_mae": set_mae.round(4),
+                "set_rmse": set_rmse.round(4),
             }
 
             # Save set scores in lists
@@ -221,7 +220,7 @@ class Scoring:
             "mae": round(np.mean(maes), 4),
             "interval": round(overall_interval, 4),
             "coverage": round(overall_coverage, 4),
-            "total_number_pseudo_exp" : len(all_mus),
+            "total_number_pseudo_exp": len(all_mus),
             "quantiles_score": round(overall_quantiles_score, 4),
             "ingestion_duration": (
                 round(self.ingestion_duration, 4)
@@ -338,12 +337,14 @@ class Scoring:
         """
         visualize_coverage(self.set_results, result_dir)
         images = []
-        for key in self.set_results :
-            images.append({
-                "title" : key.replace("_", " ").title(),
-                "file_path" : f"{key}_coverage.png"
-            })
-        
+        for key in self.set_results:
+            images.append(
+                {
+                    "title": key.replace("_", " ").title(),
+                    "file_path": f"{key}_coverage.png",
+                }
+            )
+
         image_gallery_to_html(
             images,
             output_file=f"{result_dir}/Coverage_plots.html",

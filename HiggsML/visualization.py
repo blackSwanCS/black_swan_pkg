@@ -443,7 +443,7 @@ def visualize_scatter(ingestion_result_dict, ground_truth_mus):
     plt.show()
 
 
-def visualize_coverage(ingestion_result_dict,save_dir=None):
+def visualize_coverage(ingestion_result_dict, save_dir=None):
     """
     Plots a coverage plot of the mu values.
 
@@ -501,4 +501,3 @@ def visualize_coverage(ingestion_result_dict,save_dir=None):
             plt.savefig(save_dir / f"{key}_coverage.png")
 
         plt.show()
-
