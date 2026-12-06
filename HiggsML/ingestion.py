@@ -1,13 +1,19 @@
 # ------------------------------------------
 # Imports
 # ------------------------------------------
-from HiggsML.systematics import generate_pseudo_exp_data
 import numpy as np
+import importlib.util
 import os
+import sys
+from pathlib import Path
 from datetime import datetime as dt
 import json
 from itertools import product
 import logging
+
+from analysisweb import Status
+
+from .systematics import systematics, generate_pseudo_exp_data
 
 log_level = os.getenv("LOG_LEVEL", "INFO").upper()
 
@@ -22,6 +28,35 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 DEFAULT_INGESTION_SEED = 31415
+
+
+def load_job_plugin(path):
+    """Load a job plugin module from the specified file path."""
+    path = Path(path).resolve()
+
+    print(f"Loading job plugin from: {path}")
+
+    if str(path.parent) not in sys.path:
+        sys.path.insert(0, str(path.parent))
+
+    module_name = "job_plugin"
+    spec = importlib.util.spec_from_file_location(module_name, path)
+
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load plugin from {path}")
+
+    module = importlib.util.module_from_spec(spec)
+
+    # Required for pickle in this process.
+    sys.modules[module_name] = module
+
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        sys.modules.pop(module_name, None)
+        raise
+
+    return module
 
 
 # ------------------------------------------
@@ -61,11 +96,15 @@ class Ingestion:
         """
         self.start_time = dt.now()
 
+        return {"Status": Status.SUCCESS}
+
     def stop_timer(self):
         """
         Stop the timer for the ingestion process.
         """
         self.end_time = dt.now()
+
+        return {"Status": Status.SUCCESS}
 
     def get_duration(self):
         """
@@ -92,6 +131,8 @@ class Ingestion:
         print(f"[✔] Total duration: {self.get_duration()}")
         print("---------------------------------")
 
+        return {"Status": Status.SUCCESS}
+
     def save_duration(self, output_dir=None):
         """
         Save the duration of the ingestion process to a file.
@@ -104,7 +145,13 @@ class Ingestion:
         duration_file = os.path.join(output_dir, "ingestion_duration.json")
         if duration is not None:
             with open(duration_file, "w") as f:
-                f.write(json.dumps({"ingestion_duration": duration_in_mins}, indent=4))
+                f.write(
+                    json.dumps(
+                        {"ingestion_duration": duration_in_mins}, indent=4, default=str
+                    )
+                )
+
+        return {"Status": Status.SUCCESS}
 
     def load_train_set(self, **kwargs):
         """
@@ -116,22 +163,36 @@ class Ingestion:
         self.data.load_train_set(**kwargs)
         return self.data.get_train_set()
 
-    def init_submission(self, Model, model_type="sample_model"):
+    def init_submission(self, submission_dir):
         """
         Initialize the submitted model.
 
         Args:
             Model (object): The model class.
         """
-        logger.info("Initializing Submmited Model")
-        from HiggsML.systematics import systematics
 
-        self.model = Model(
-            get_train_set=self.load_train_set,
-            systematics=systematics,
-            model_type=model_type,
+        logger.info("Initializing Submmited Model")
+        self.job_plugin_path = submission_dir / "model.py"
+        model = load_job_plugin(self.job_plugin_path)
+
+        config_path = submission_dir / "config.json"
+
+        try:
+            with open(config_path) as f:
+                config = json.load(f)
+        except FileNotFoundError:
+            logger.warning(
+                "config.json not found in submission directory. Using default config."
+            )
+            config = {}
+
+        self.model = model.Model(
+            get_train_set=self.load_train_set, systematics=systematics, **config
         )
+
         self.data.delete_train_set()
+
+        return {"Status": Status.SUCCESS}
 
     def fit_submission(self):
         """
@@ -139,6 +200,8 @@ class Ingestion:
         """
         logger.info("Calling fit method of submitted model")
         self.model.fit()
+
+        return {"Status": Status.SUCCESS}
 
     def predict_submission(self, test_settings, initial_seed=DEFAULT_INGESTION_SEED):
         """
@@ -195,7 +258,9 @@ class Ingestion:
                 self.results_dict[set_index] = []
             self.results_dict[set_index].append(predicted_dict)
 
-    def process_results_dict(self):
+        return {"Status": Status.SUCCESS}
+
+    def compute_result(self):
         # loop over sets
         for key in self.results_dict.keys():
             set_result = self.results_dict[key]
@@ -229,6 +294,8 @@ class Ingestion:
 
             self.results_dict[key] = ingestion_result_dict
 
+        return {"Status": Status.SUCCESS}
+
     def save_result(self, output_dir=None):
         """
         Save the ingestion result to files.
@@ -239,4 +306,6 @@ class Ingestion:
         for key in self.results_dict.keys():
             result_file = os.path.join(output_dir, "result_" + str(key) + ".json")
             with open(result_file, "w") as f:
-                f.write(json.dumps(self.results_dict[key], indent=4))
+                f.write(json.dumps(self.results_dict[key], indent=4, default=str))
+
+        return {"Status": Status.SUCCESS}
