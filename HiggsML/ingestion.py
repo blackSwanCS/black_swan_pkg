@@ -58,6 +58,7 @@ def load_job_plugin(path):
 
     return module
 
+
 # ------------------------------------------
 # Ingestion Class
 # ------------------------------------------
@@ -169,7 +170,7 @@ class Ingestion:
         Args:
             Model (object): The model class.
         """
-        
+
         logger.info("Initializing Submmited Model")
         self.job_plugin_path = submission_dir / "model.py"
         model = load_job_plugin(self.job_plugin_path)

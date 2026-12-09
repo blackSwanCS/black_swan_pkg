@@ -14,6 +14,7 @@ import numpy as np
 
 from .utils import V4
 
+
 def ttbar_bkg_weight_norm(weights, detailed_labels, bkg_norm_syst):
     """
     Apply a scaling to the weight. For ttbar background
@@ -26,7 +27,9 @@ def ttbar_bkg_weight_norm(weights, detailed_labels, bkg_norm_syst):
     Returns:
         array-like: The scaled weights
     """
-    weights[detailed_labels == "ttbar"] = weights[detailed_labels == "ttbar"] * bkg_norm_syst
+    weights[detailed_labels == "ttbar"] = (
+        weights[detailed_labels == "ttbar"] * bkg_norm_syst
+    )
     return weights
 
 
@@ -70,7 +73,9 @@ def all_bkg_weight_norm(weights, label, bkg_norm_syst):
 # ==================================================================================
 # Manipulate the 4-momenta
 # ==================================================================================
-def apply_feature_distortion(data, tau_energy_scale_syst, jet_energy_scale_syst, soft_met, seed=31415):
+def apply_feature_distortion(
+    data, tau_energy_scale_syst, jet_energy_scale_syst, soft_met, seed=31415
+):
     """
     Manipulate primary inputs : the PRI_had_pt PRI_jet_leading_pt
     PRI_jet_subleading_pt and recompute the others values accordingly.
@@ -100,7 +105,9 @@ def apply_feature_distortion(data, tau_energy_scale_syst, jet_energy_scale_syst,
         )
 
         vtauDeltaMinus = vtau.copy()
-        vtauDeltaMinus.scaleFixedM((1.0 - tau_energy_scale_syst) / tau_energy_scale_syst)
+        vtauDeltaMinus.scaleFixedM(
+            (1.0 - tau_energy_scale_syst) / tau_energy_scale_syst
+        )
         vmet += vtauDeltaMinus
         vmet.pz = 0.0
         vmet.e = vmet.eWithM(0.0)
@@ -192,9 +199,9 @@ def make_unweighted_set(data_set):
     keys = ["htautau", "ztautau", "ttbar", "diboson"]
     unweighted_set = {}
     for key in keys:
-        unweighted_set[key] = data_set["data"][data_set["detailed_labels"] == key].sample(
-            frac=1, random_state=31415
-        )
+        unweighted_set[key] = data_set["data"][
+            data_set["detailed_labels"] == key
+        ].sample(frac=1, random_state=31415)
 
     return unweighted_set
 

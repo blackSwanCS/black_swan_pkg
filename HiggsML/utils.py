@@ -253,4 +253,3 @@ class V4:
         except AttributeError:
             return NotImplemented
         return copy
-

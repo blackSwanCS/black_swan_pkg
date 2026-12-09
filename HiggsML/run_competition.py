@@ -11,6 +11,7 @@ from analysisweb.sequencer import Sequencer
 from .score import Scoring
 from .datasets import Data, download_dataset
 from .ingestion import load_job_plugin
+
 working_dir = Path(os.getcwd())
 
 
@@ -137,14 +138,13 @@ def main():
 
     args = parser.parse_args()
 
-    if args.parallel :
+    if args.parallel:
         print("Running in parallel mode")
         from .ingestion_parallel import Ingestion
     else:
         print("Running in series mode")
         from .ingestion import Ingestion
 
-    
     initial_entry = get_initial_entry(Path(args.config_path) / "dashboard.yaml")
     initial_entry["date"] = args.unique_date
 
@@ -170,9 +170,7 @@ def main():
 
     output_dir = Path(f"results/plots_{args.unique_date}")
 
-
     # Start timer
-    
 
     test_settings = {}
     test_settings["systematics"] = {
@@ -191,9 +189,9 @@ def main():
     for key, val in test_settings["systematics"].items():
         if val:
             run_settings += f" {key.replace('_', ' ').upper()} "
-            
+
     if run_settings:
-        run_settings= "STAT ONLY"
+        run_settings = "STAT ONLY"
     print(run_settings)
 
     if not os.path.exists(output_dir):
@@ -207,8 +205,6 @@ def main():
     with open(random_settings_file, "w") as f:
         json.dump(test_settings, f)
 
-
-    
     ingestion_duration_file = os.path.join(output_dir, "ingestion_duration.json")
 
     ingestion = Ingestion(data)
@@ -219,10 +215,11 @@ def main():
         json_dir=args.json_path,
     )
 
-    sequencer.update({"Status": "Update table", "type": models_type, "run_settings": run_settings})
+    sequencer.update(
+        {"Status": "Update table", "type": models_type, "run_settings": run_settings}
+    )
 
     sequencer.start()
-
 
     sequencer.add_algorithm(ingestion.start_timer)
 
@@ -301,11 +298,7 @@ def main():
         test_settings=test_settings,
     )
 
-    sequencer.add_algorithm(
-        scoring.save_figure,
-        result_dir=output_dir
-    )
-    
+    sequencer.add_algorithm(scoring.save_figure, result_dir=output_dir)
 
     # Write scores
     sequencer.add_algorithm(
